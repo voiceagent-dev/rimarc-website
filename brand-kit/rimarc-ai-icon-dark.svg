@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<title>RIMARC AI icon</title>
+<defs><linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="150.00" y1="0" x2="880.00" y2="0"><stop offset="0" stop-color="#FF7A1A"/><stop offset="0.35" stop-color="#F2367E"/><stop offset="0.68" stop-color="#8B5CF6"/><stop offset="1" stop-color="#14B8A6"/></linearGradient></defs>
+<rect width="1024" height="1024" rx="224" fill="#0B1426"/>
+<g transform="translate(0.0 0.0) scale(1.0000)">
+<path d="M316.375 834.8125H426.6875V674.5H486.6875L572.0 834.8125H692.9375L595.75 657.0C647.3125 633.875 676.6875 588.25 676.6875 523.875C676.6875 428.875 612.0 369.1875 507.0 369.1875H316.375ZM426.6875 587.3125V458.5625H483.5625C535.4375 458.5625 562.3125 480.4375 562.3125 523.875C562.3125 567.3125 535.4375 587.3125 483.875 587.3125Z" fill="#FFFFFF"/>
+<path d="M150,520 C300,170 650,110 880,300" fill="none" stroke="url(#arc)" stroke-width="64" stroke-linecap="round"/>
+<circle cx="880" cy="300" r="54" fill="#14B8A6"/>
+</g>
+</svg>
