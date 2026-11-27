@@ -8,8 +8,14 @@
  * allowed values only, bot trap, minimum fill time, one entry per email/phone per 24 hours,
  * and a cap on entries per hour. Nothing else can be reached through it.
  *
+ * Email alerts: every new entry (not repeats or rejected ones) is emailed to NOTIFY_EMAIL below,
+ * or to the Google account that owns this script if it's left empty. Reply-to is set to the
+ * visitor's email, so you can answer straight from the alert.
+ *
  * Setup / update:
  * 1. Open the sheet → Extensions → Apps Script. Replace everything in Code.gs with this file. Save.
+ *    Then choose "testEmailAlert" in the function menu at the top and click Run once, and allow
+ *    the "send email as you" permission. You should receive a test alert.
  * 2. First time: Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
  *    Updating: Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.
  *    (Editing the existing deployment keeps the same /exec URL.)
@@ -19,6 +25,10 @@ const LEADS_SHEET = 'Leads';
 const CONTACT_SHEET = 'Contact';
 const MAX_PER_HOUR = 30; // all submissions together; protects the sheet from floods
 const MIN_FILL_MS = 2500; // people need longer than this to fill in the form
+
+// Where alerts go. Leave empty to send them to the Google account that owns this script.
+// For several people, separate addresses with commas: 'a@example.com,b@example.com'.
+const NOTIFY_EMAIL = '';
 
 const LOCATIONS = ['India', 'USA', 'UK', 'Middle East'];
 const PURPOSES = ['Investment', 'Self-use (to live in)', 'Holiday home', 'Both investment and self-use'];
@@ -74,6 +84,10 @@ function saveDemo_(d) {
       return reply_({ ok: true, message: "We've already received your request today. Our team will be in touch." });
     }
     sheet.appendRow([new Date(), safe_(name), safe_(email), "'" + phone, d.location, d.purpose, d.configuration, 'Yes', 'rimarcai.com demo form']);
+    notify_('New demo request: ' + name + ' (' + d.configuration + ', ' + d.purpose + ')', email, [
+      ['Name', name], ['Email', email], ['Phone', phone], ['Location', d.location],
+      ['Purpose', d.purpose], ['Configuration', d.configuration],
+    ]);
     return reply_({ ok: true, message: "Thanks! We've received your details. Our team will contact you shortly to set up your demo." });
   });
 }
@@ -102,8 +116,49 @@ function saveContact_(d) {
       return reply_({ ok: true, message: "We've already received your message today. We'll reply soon." });
     }
     sheet.appendRow([new Date(), safe_(name), safe_(email), safe_(company), safe_(message), 'Yes', 'rimarcai.com contact form']);
+    notify_('New contact message: ' + name + (company ? ' (' + company + ')' : ''), email, [
+      ['Name', name], ['Email', email], ['Company', company || '-'], ['Message', message],
+    ]);
     return reply_({ ok: true, message: "Thanks! We'll reply within one working day." });
   });
+}
+
+/**
+ * Emails an alert about a new entry. A failed email never stops the entry from being saved.
+ * Gmail allows about 100 alerts a day on a free account (1,500 on Google Workspace).
+ */
+function notify_(subject, replyTo, fields) {
+  try {
+    const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+    if (!to) return;
+    const sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+    const when = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'EEE d MMM yyyy, h:mm a') + ' IST';
+    const rows = fields.map(function (f) {
+      return '<tr><td style="padding:6px 14px 6px 0;color:#6E6862;vertical-align:top">' + esc_(f[0]) +
+        '</td><td style="padding:6px 0;color:#0B0B0F;white-space:pre-wrap">' + esc_(f[1]) + '</td></tr>';
+    }).join('');
+    const html = '<div style="font-family:Arial,sans-serif;font-size:14px;max-width:560px">' +
+      '<p style="margin:0 0 4px;font-size:16px;font-weight:bold">' + esc_(subject) + '</p>' +
+      '<p style="margin:0 0 14px;color:#6E6862">' + esc_(when) + ' · www.rimarcai.com</p>' +
+      '<table style="border-collapse:collapse">' + rows + '</table>' +
+      '<p style="margin:18px 0 0"><a href="' + sheetUrl + '">Open the leads sheet</a> · Reply to this email to answer them directly.</p></div>';
+    const text = subject + '\n' + when + '\n\n' +
+      fields.map(function (f) { return f[0] + ': ' + f[1]; }).join('\n') + '\n\nLeads sheet: ' + sheetUrl;
+    const opts = { htmlBody: html, name: 'RIMARC AI website' };
+    if (EMAIL_RE.test(replyTo)) opts.replyTo = replyTo;
+    MailApp.sendEmail(to, subject, text, opts);
+  } catch (err) {
+    console.error('Email alert failed: ' + err);
+  }
+}
+
+/** Run this once from the editor to allow sending email and to receive a sample alert. */
+function testEmailAlert() {
+  notify_('Test alert: RIMARC AI website', '', [['Status', 'Email alerts are working.']]);
+}
+
+function esc_(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 /** True if any of the [column, value] pairs appears in a row from the last 24 hours. */
