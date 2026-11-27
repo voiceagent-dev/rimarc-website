@@ -29,7 +29,7 @@ jobs:
         run: npm run build -w client
         env:
           # Public address of the Google Apps Script that saves the forms to the leads sheet.
-          VITE_LEADS_URL: https://script.google.com/macros/s/AKfycbysMjjYZ6tvH4ZuCGxr6t6yl8kcnoh7KX3ZOQD-K9ML2MPr9wlUAp1SoZAjsb-yxnrC/exec
+          VITE_LEADS_URL: https://script.google.com/macros/s/AKfycbzfaOGDJmeHfbKnCQ6KB9Mix6hNTyIgS_OODuW-w8yk9ofpA0X0SPC86qDiVhpw0z0-/exec
       - uses: actions/upload-pages-artifact@v3
         with:
           path: client/dist
