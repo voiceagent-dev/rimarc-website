@@ -13,7 +13,8 @@
  * visitor's email, so you can answer straight from the alert.
  *
  * Setup / update:
- * 1. Open the sheet → Extensions → Apps Script. Replace everything in Code.gs with this file. Save.
+ * 1. In any Google Sheet (a blank one is fine), open Extensions → Apps Script. Replace everything in
+ *    Code.gs with this file. Save. The script creates the "Leads" and "Contact" tabs itself.
  *    Then choose "testEmailAlert" in the function menu at the top and click Run once, and allow
  *    the "send email as you" permission. You should receive a test alert.
  * 2. First time: Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
@@ -78,7 +79,7 @@ function saveDemo_(d) {
   if (d.consent !== true) return reply_({ ok: false, error: 'Please agree to be contacted about the demo.' });
 
   return withLock_(function () {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LEADS_SHEET);
+    const sheet = tab_(LEADS_SHEET, ['Submitted at (IST)', 'Full name', 'Email', 'Phone', 'Location', 'Purpose', 'Configuration', 'Consent', 'Source']);
     // One entry per email or phone every 24 hours (columns: C = email, D = phone).
     if (seenInLastDay_(sheet, [[3, email], [4, phone]])) {
       return reply_({ ok: true, message: "We've already received your request today. Our team will be in touch." });
@@ -104,14 +105,7 @@ function saveContact_(d) {
   if (d.consent !== true) return reply_({ ok: false, error: 'Please agree to be contacted.' });
 
   return withLock_(function () {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName(CONTACT_SHEET);
-    if (!sheet) {
-      sheet = ss.insertSheet(CONTACT_SHEET);
-      sheet.appendRow(['Submitted at (IST)', 'Full name', 'Email', 'Company', 'Message', 'Consent', 'Source']);
-      sheet.setFrozenRows(1);
-      sheet.getRange(1, 1, 1, 7).setFontWeight('bold');
-    }
+    const sheet = tab_(CONTACT_SHEET, ['Submitted at (IST)', 'Full name', 'Email', 'Company', 'Message', 'Consent', 'Source']);
     if (seenInLastDay_(sheet, [[3, email]])) {
       return reply_({ ok: true, message: "We've already received your message today. We'll reply soon." });
     }
@@ -121,6 +115,19 @@ function saveContact_(d) {
     ]);
     return reply_({ ok: true, message: "Thanks! We'll reply within one working day." });
   });
+}
+
+/** Returns the named tab, creating it with a bold, frozen header row if it doesn't exist yet. */
+function tab_(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+  }
+  return sheet;
 }
 
 /**
@@ -154,6 +161,10 @@ function notify_(subject, replyTo, fields) {
 
 /** Run this once from the editor to allow sending email and to receive a sample alert. */
 function testEmailAlert() {
+  // Also sets up the sheet: India time zone and both tabs with their headers.
+  SpreadsheetApp.getActiveSpreadsheet().setSpreadsheetTimeZone('Asia/Kolkata');
+  tab_(LEADS_SHEET, ['Submitted at (IST)', 'Full name', 'Email', 'Phone', 'Location', 'Purpose', 'Configuration', 'Consent', 'Source']);
+  tab_(CONTACT_SHEET, ['Submitted at (IST)', 'Full name', 'Email', 'Company', 'Message', 'Consent', 'Source']);
   notify_('Test alert: RIMARC AI website', '', [['Status', 'Email alerts are working.']]);
 }
 
