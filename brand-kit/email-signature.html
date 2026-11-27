@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RIMARC AI email signature</title>
+<style>
+  body { margin: 0; padding: 32px 20px; background: #f5f3f1; font-family: Arial, sans-serif; color: #0b0b0f; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  p.note { margin: 0 0 18px; color: #6e6862; font-size: 14px; line-height: 1.5; }
+  ol { color: #3a3633; font-size: 14px; line-height: 1.7; padding-left: 20px; }
+  button { margin-top: 18px; background: #0b1426; color: #fff; border: 0; border-radius: 999px; padding: 10px 20px; font-size: 14px; cursor: pointer; }
+  .done { color: #0f766e; font-size: 13px; margin-left: 10px; }
+  .label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8a847e; margin: 26px 0 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>RIMARC AI email signature</h1>
+    <p class="note">Click <b>Copy signature</b>, then paste it into Gmail → Settings → See all settings → General → Signature.</p>
+
+    <div class="label">Preview</div>
+    <!-- SIGNATURE START: plain tables and inline styles only, so it survives Gmail, Outlook and Apple Mail -->
+    <div id="signature">
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#0B0B0F;">
+  <tr>
+    <td style="padding:0 0 10px 0;">
+      <a href="https://www.rimarcai.com" style="text-decoration:none;"><img src="https://www.rimarcai.com/email/rimarc-ai-signature-logo.png" width="180" height="59" alt="RIMARC AI" style="display:block;border:0;width:180px;height:59px;"></a>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:0 0 10px 0;">
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
+        <td width="150" height="3" style="width:150px;height:3px;line-height:3px;font-size:0;background:#F2367E;background-image:linear-gradient(90deg,#FF7A1A,#F2367E,#8B5CF6,#14B8A6);">&nbsp;</td>
+      </tr></table>
+    </td>
+  </tr>
+  <tr>
+    <td style="font-size:14px;line-height:20px;font-weight:bold;color:#0B0B0F;padding:0 0 2px 0;">RIMARC AI Team</td>
+  </tr>
+  <tr>
+    <td style="font-size:13px;line-height:19px;color:#6E6862;padding:0 0 8px 0;">AI Voice Agents &amp; Workflow Automation</td>
+  </tr>
+  <tr>
+    <td style="font-size:13px;line-height:20px;color:#0B0B0F;">
+      <a href="https://www.rimarcai.com" style="color:#0B0B0F;text-decoration:none;font-weight:bold;">www.rimarcai.com</a>
+      <span style="color:#B8B2AC;">&nbsp;|&nbsp;</span>
+      <a href="mailto:rimarcaiofficial@gmail.com" style="color:#0B0B0F;text-decoration:none;">rimarcaiofficial@gmail.com</a>
+    </td>
+  </tr>
+  <tr>
+    <td style="font-size:13px;line-height:20px;padding:6px 0 0 0;">
+      <a href="https://www.rimarcai.com/demos/ai-voice-sales-agent" style="color:#8B5CF6;text-decoration:none;font-weight:bold;">Get a live AI demo call &rarr;</a>
+    </td>
+  </tr>
+</table>
+    </div>
+    <!-- SIGNATURE END -->
+
+    <button type="button" id="copy">Copy signature</button><span class="done" id="done"></span>
+
+    <div class="label">How to add it in Gmail</div>
+    <ol>
+      <li>Click <b>Copy signature</b> above (or select the preview with your mouse and press Cmd + C).</li>
+      <li>In Gmail, click <b>⚙ Settings</b> → <b>See all settings</b> → <b>General</b> tab.</li>
+      <li>Scroll to <b>Signature</b> → <b>+ Create new</b> → name it <i>RIMARC AI</i>.</li>
+      <li>Click in the signature box and paste (Cmd + V).</li>
+      <li>Under <b>Signature defaults</b>, choose it for <b>new emails</b> and <b>replies/forwards</b>.</li>
+      <li>Scroll to the bottom and click <b>Save Changes</b>. Send yourself a test email.</li>
+    </ol>
+    <p class="note">To show a person's name instead of "RIMARC AI Team", edit that line directly in Gmail after pasting.</p>
+  </div>
+</div>
+<script>
+  document.getElementById("copy").addEventListener("click", async () => {
+    const el = document.getElementById("signature");
+    const done = document.getElementById("done");
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([el.innerHTML], { type: "text/html" }),
+        "text/plain": new Blob([el.innerText], { type: "text/plain" }),
+      })]);
+      done.textContent = "Copied. Now paste it into Gmail.";
+    } catch (e) {
+      const range = document.createRange(); range.selectNodeContents(el);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      done.textContent = "Selected. Press Cmd + C to copy.";
+    }
+  });
+</script>
+</body>
+</html>
