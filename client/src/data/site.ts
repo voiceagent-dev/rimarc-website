@@ -2,7 +2,7 @@ export const SITE = {
   name: "RIMARC AI",
   tagline: "Automate Beyond Limits.",
   domain: "www.rimarcai.com",
-  email: "hello@rimarcai.com",
+  email: "rimarcaiofficial@gmail.com",
   linkedin: "https://www.linkedin.com/company/rimarc-ai",
 };
 
